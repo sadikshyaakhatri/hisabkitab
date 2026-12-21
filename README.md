@@ -1,140 +1,70 @@
 # 🌸 HisabKitab
 
-A small, soft personal budgeting app for Nepal — a money diary that speaks in
-Bikram Sambat. Built with Laravel 13, Blade, Tailwind and Alpine.
+**A personal and household budgeting web app built for Nepal.** Every date is entered and shown in the Bikram Sambat calendar (`असोज ७, २०८३`), yearly reports follow Nepal's Shrawan–Asar fiscal year, and features cover local money habits: eSewa/Khalti wallets, remittance, informal lending (*सापटी*) and saving for Dashain.
 
-Dates are recorded and displayed in the Nepali calendar (`असोज ७, २०८३`), while
-the matching Gregorian date is stored alongside so sorting, filtering and
-monthly totals stay reliable.
+Built with **Laravel 13 · PHP 8.3+ · Blade · Alpine.js · Tailwind CSS**, and runs on **MySQL, SQLite or SQL Server**.
 
 ---
 
-## Getting started
+## Why it exists
 
-**Requires PHP 8.2+.** Built and tested on PHP 8.5 with Laravel 13.
+Mainstream budgeting apps assume Gregorian months, a January–December year and card payments. In Nepal, salaries, rent and festivals follow Bikram Sambat months that run 29–32 days, the tax year starts in Shrawan, and much spending goes through cash and local wallets. HisabKitab treats these as first-class concepts.
 
-### Fastest path (SQLite, no database setup)
+## Features
 
-The zip ships with `vendor/`, a working `.env`, a seeded SQLite database and
-prebuilt frontend assets — so there is nothing to install:
-
-```bash
-php artisan serve
-```
-
-Open http://localhost:8000 and log in with the demo account:
-
-- **Email:** `demo@hisabkitab.test`
-- **Password:** `password`
-
-### With MySQL
-
-Create the database, then point `.env` at it:
-
-```bash
-mysql -u root -p -e "CREATE DATABASE hisabkitab CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-```
-
-Set these in `.env` (see `.env.example` for the full block):
-
-```
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=hisabkitab
-DB_USERNAME=root
-DB_PASSWORD=your_password
-```
-
-Then build the schema and demo data:
-
-```bash
-php artisan migrate:fresh --seed
-```
-
-### Working on the frontend
-
-`node_modules/` is **not** included, but the compiled assets in `public/build`
-are — so the app looks right without running npm. Only install if you want to
-change the CSS or JS:
-
-```bash
-npm install && npm run dev
-```
-
----
-
-## What's inside
-
-| Page | What it does |
+| | |
 | --- | --- |
-| **Home** | Greeting, today's Nepali date, income / expense / balance cards, spending breakdown, budget bar, recent entries |
-| **Income** / **Expenses** | One-screen forms — amount first, tap-to-pick category, Nepali date picker with a live English preview |
-| **Transactions** | Everything recorded, filtered by type, category, Nepali month or note text; edit and delete with confirmation |
-| **Budget** | An overall monthly limit plus optional per-category limits, each with a progress bar |
-| **Settings** | Name, email, password, and account deletion |
+| **Dashboard** | Month's income, spending and balance with change vs last month; category breakdown; budget bar; **safe-to-spend per day**; logging streak; due bills; debts and goals at a glance |
+| **Income & expenses** | BS date picker with a live English-date preview; payment method; remittance sender and currency |
+| **Ledger** | Filter by type, category, BS month, fiscal year, payment method or text; edit, delete, **CSV export** |
+| **Budgets** | Overall and per-category limits for each BS month, with overspend warnings |
+| **Recurring items** | Rent, salary and bills become *due* on their BS day; **confirm or skip, never auto-posted**; confirmation is idempotent |
+| **Quick add** | One-tap chips from pinned shortcuts, then learned habits, then local starters (*chiya* Rs 30, tempo Rs 25…) |
+| **Lend / borrow** | Partial repayments and settlement, kept **outside** income and expense totals |
+| **Savings goals** | Dated targets with a countdown and a "set aside per month" amount |
+| **Fiscal-year reports** | Shrawan → Asar month bars, category and payment-method breakdowns |
+| **Households** | Share one ledger and budget through a 6-character join code |
 
----
+## Engineering highlights
 
-## How the Nepali calendar works here
+- **Dual-date storage.** Each row keeps the BS date the user entered and an indexed AD `DATE` for queries, both written from one value object. ([ADR-1](docs/15-engineering-decisions.md#adr-1-store-both-a-bs-date-and-an-ad-date-on-every-dated-row))
+- **In-house BS ↔ AD converter.** Day-count arithmetic from a single epoch, with Gregorian maths left to `DateTimeImmutable`; a round-trip test covers a full BS year. The same table drives the browser date picker. ([`app/Support/NepaliDate`](app/Support/NepaliDate))
+- **Domain-oriented architecture.** `app/Domain/<Module>/{Models, DTOs, Enums, Repositories, Services}`, thin controllers, repository interfaces bound in one provider. ([Architecture](docs/03-architecture.md))
+- **One visibility rule for shared data.** Household vs personal visibility lives in a single query scope that every ledger and budget repository uses, backed by policies for record-level access.
+- **Portable across three database drivers.** SQL Server's cascade-path and cycle restrictions are handled with driver-aware foreign keys plus model hooks. ([Challenges](docs/15-engineering-decisions.md#technical-challenges-and-how-they-were-solved))
+- **Correctness details.** Half-open date ranges (no lost last day), duplicate-proof household budget upserts, double-submit-safe recurring confirmation, repayments capped at the outstanding amount.
 
-Bikram Sambat month lengths are irregular and fixed by decree, so they come from
-a reference table rather than a formula: `app/Support/NepaliDate/NepaliCalendarData.php`
-covers **BS 2000–2090** (AD 1943–2034). The table is taken from the MIT-licensed
-[`nepali-date-converter`](https://github.com/subeshb1/Nepali-Date).
+## Architecture at a glance
 
-Conversion anchors both calendars to a single epoch — **BS 2000-01-01 = AD 1943-04-14**
-— and counts days from there. The Gregorian side is handled by PHP's own
-`DateTimeImmutable` in UTC, so leap years and month lengths are never
-re-implemented.
-
-Every transaction stores both dates:
-
-- `nepali_date` — a `YYYY-MM-DD` BS string, cast to a `NepaliDate` value object
-- `english_date` — a real `date` column, used for all sorting, ranges and grouping
-
-The whole supported range (33,238 days) round-trips exactly, and the conversion
-is covered by `tests/Unit/NepaliDateTest.php`.
-
-> **Range:** dates outside BS 2000–2090 are rejected with a validation message
-> rather than silently converted.
-
----
-
-## Project layout
-
-Code is grouped by domain rather than by file type:
-
-```
-app/
-├─ Domain/
-│  ├─ Transactions/
-│  │  ├─ DTOs/           TransactionData, TransactionFilters
-│  │  ├─ Enums/          TransactionType, TransactionCategory (emoji, colour, label)
-│  │  ├─ Models/         Transaction
-│  │  ├─ Repositories/   TransactionRepository + Eloquent implementation
-│  │  └─ Services/       TransactionService
-│  ├─ Budgets/           same shape: DTOs, Models, Repositories, Services
-│  └─ Dashboard/         DTOs + DashboardService (assembles the summary)
-├─ Http/
-│  ├─ Controllers/       thin — validate, delegate, redirect
-│  └─ Requests/          form requests, one per action
-├─ Policies/             TransactionPolicy (ownership)
-├─ Providers/            DomainServiceProvider binds repository interfaces
-└─ Support/NepaliDate/   NepaliDate, NepaliDateConverter, cast, validation rule
+```mermaid
+flowchart LR
+    B[Browser<br/>Blade + Alpine] -->|form POST / GET| R[Routes + middleware<br/>auth · CSRF]
+    R --> C[Controllers]
+    C --> V[Form Requests<br/>+ Policies]
+    C --> S[Domain Services]
+    S --> RP[Repositories<br/>visibleTo scope]
+    RP --> DB[(MySQL / SQLite /<br/>SQL Server)]
+    S --> N[NepaliDate<br/>BS ↔ AD]
+    C --> VW[Blade views] --> B
 ```
 
-Repository interfaces are bound to Eloquent implementations in
-`app/Providers/DomainServiceProvider.php`, so services depend on the contract.
+## Quick start
 
-### Reusable Blade components
+```bash
+git clone <repository-url> hisabkitab && cd hisabkitab
+composer install && npm install
+cp .env.example .env && php artisan key:generate
 
-`resources/views/components/` holds `card`, `button`, `stat-card`,
-`transaction-row`, `transaction-form`, `progress-bar`, `spending-chart`,
-`modal`, `confirm-delete`, `alert`, `empty-state`, `nav-item`, and the
-`form/` set (`field`, `input`, `select`, `nepali-date`).
+# Quickest: SQLite. Set DB_CONNECTION=sqlite in .env, then:
+touch database/database.sqlite
+php artisan migrate --seed
+npm run build
+php artisan serve          # http://localhost:8000
+```
 
----
+Demo login (seeded, local only): `demo@hisabkitab.test` / `password`
+
+MySQL and SQL Server setup and troubleshooting: [docs/11-setup.md](docs/11-setup.md). To run the server, queue and Vite together: `composer dev`.
 
 ## Tests
 
@@ -142,24 +72,36 @@ Repository interfaces are bound to Eloquent implementations in
 php artisan test
 ```
 
-67 tests cover date conversion (including a full-year round-trip), transaction
-CRUD, validation rules, filtering, budget progress and overspending, dashboard
-totals, and ownership checks — a user cannot read or modify another user's
-transactions.
+67 tests (unit + feature) cover BS conversion, transaction CRUD and validation, filtering, budget progress, dashboard totals, cross-user access (403), and the Breeze auth flows. **Current status: 66 pass, 1 fails.** The failure is a stale copy assertion; details and coverage gaps are in [docs/12-testing.md](docs/12-testing.md).
 
-Code style is PSR-12, enforced with Pint:
+## Documentation
 
-```bash
-./vendor/bin/pint --test
-```
+| Area | Doc |
+| --- | --- |
+| Overview, scope, users | [01-overview](docs/01-overview.md) |
+| Stack and rationale | [02-tech-stack](docs/02-tech-stack.md) |
+| Architecture and diagrams | [03-architecture](docs/03-architecture.md) |
+| Code layout | [04-project-structure](docs/04-project-structure.md) |
+| Database and ER diagram | [05-database](docs/05-database.md) |
+| HTTP endpoint reference | [06-http-reference](docs/06-http-reference.md) |
+| Auth and authorisation | [07-authentication-and-authorization](docs/07-authentication-and-authorization.md) |
+| Business rules | [08-business-logic](docs/08-business-logic.md) |
+| Validation and errors | [09-validation-and-error-handling](docs/09-validation-and-error-handling.md) |
+| Security | [10-security](docs/10-security.md) |
+| Setup | [11-setup](docs/11-setup.md) |
+| Testing | [12-testing](docs/12-testing.md) |
+| Deployment | [13-deployment](docs/13-deployment.md) |
+| Logging and monitoring | [14-logging-and-monitoring](docs/14-logging-and-monitoring.md) |
+| Design decisions and challenges | [15-engineering-decisions](docs/15-engineering-decisions.md) |
+| Roadmap and technical debt | [16-future-improvements](docs/16-future-improvements.md) |
+| Changelog | [17-changelog](docs/17-changelog.md) |
 
----
+## Project status
 
-## Notes
+Feature-complete for personal and household use, and runs locally. **Not yet production-ready.** There is no CI or Docker setup, email verification and app-wide rate limiting are off, and several newer modules lack tests. These are tracked in [Future Improvements](docs/16-future-improvements.md).
 
-- Passwords, sessions and CSRF come from Laravel Breeze.
-- `user_id` is not mass-assignable; transactions are always created through the
-  owning user's relationship.
-- Amounts are `decimal(12,2)`. Rupee figures are shown in both Latin and
-  Devanagari numerals.
-- The interface respects `prefers-reduced-motion`.
+## Credits
+
+- BS month-length data: [`nepali-date-converter`](https://github.com/subeshb1/Nepali-Date) (MIT)
+- Icons: [Lucide](https://lucide.dev) (ISC, see `app/Support/Icons/LUCIDE-LICENSE.txt`)
+- Auth scaffolding: [Laravel Breeze](https://github.com/laravel/breeze)
