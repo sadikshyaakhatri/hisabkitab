@@ -1,0 +1,122 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    html {
+        /* Stops double-tap zoom on controls without disabling pinch zoom. */
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: theme('colors.blush.200');
+    }
+
+    body {
+        @apply bg-cream-100 text-ink-700;
+    }
+
+    /* A money app compares figures constantly, so they line up everywhere. */
+    body {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Devanagari and Latin share Mukta, so only the size needs nudging. */
+    :lang(ne) {
+        font-feature-settings: 'kern' 1;
+    }
+
+    h1, h2, h3 {
+        text-wrap: balance;
+    }
+
+    /* Every focusable thing shows the same unmistakable ring. */
+    :focus-visible {
+        outline: 2px solid theme('colors.brand.700');
+        outline-offset: 2px;
+        border-radius: 2px;
+    }
+
+    /* Anchored headings clear the sticky mobile header. */
+    :is(h1, h2, h3, h4) {
+        scroll-margin-top: 5rem;
+    }
+}
+
+@layer components {
+    /*
+     * A page section. Raised only slightly — the ledger rows inside it carry
+     * the structure, so the container does not need to shout.
+     */
+    .sheet {
+        @apply rounded-section border border-cream-300/70 bg-white/85 shadow-raised backdrop-blur-sm;
+    }
+
+    /* One ledger line: label on the left, figure right-aligned in its column. */
+    .ledger-row {
+        @apply flex items-center gap-3 rounded-row px-2.5 py-2.5 transition-colors duration-150;
+    }
+
+    .ledger-row:hover {
+        @apply bg-cream-100;
+    }
+
+    .field-label {
+        @apply mb-1.5 block text-sm font-semibold text-ink-600;
+    }
+
+    /*
+     * 16px minimum so iOS does not zoom the page when a field takes focus.
+     */
+    .field-input {
+        @apply w-full rounded-control border-cream-300 bg-white px-3.5 py-2.5 text-input text-ink-800
+               shadow-inset_soft transition-colors duration-150 placeholder:text-ink-400
+               focus:border-brand-400 focus:ring-2 focus:ring-brand-200;
+    }
+
+    .chip {
+        @apply inline-flex items-center gap-1.5 rounded-control px-2.5 py-1 text-xs font-semibold;
+    }
+
+    /* A ledger line's meta fields (date, category, method) sit in their own
+       ruled column rather than joined by a middle dot. */
+    .meta-rule {
+        @apply mx-0.5 h-3 w-px shrink-0 self-center bg-ink-200;
+    }
+
+    /* Jump past the sidebar straight to the page's work. */
+    .skip-link {
+        @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50
+               focus:rounded-control focus:bg-ink-800 focus:px-4 focus:py-2.5
+               focus:text-sm focus:font-semibold focus:text-cream-50;
+    }
+}
+
+@layer utilities {
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* Touch targets stay ≥44px even when the glyph inside is small. */
+    .tap {
+        @apply relative;
+    }
+
+    .tap::after {
+        content: '';
+        @apply absolute left-1/2 top-1/2 h-11 w-11 -translate-x-1/2 -translate-y-1/2;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
