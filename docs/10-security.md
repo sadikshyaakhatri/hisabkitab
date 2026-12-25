@@ -8,9 +8,9 @@ This page separates protections that are **implemented** from **gaps** found dur
 | --- | --- | --- |
 | Password storage | bcrypt, cost 12; the `'hashed'` cast prevents storing plaintext by accident | `User::casts()`, `.env` `BCRYPT_ROUNDS` |
 | Password policy | `Password::defaults()` (min 8) + confirmation; current password required to change it or delete the account | Breeze controllers |
-| Brute-force protection | 5 attempts per `email|ip`, then lockout | `LoginRequest` |
+| Brute-force protection | 5 attempts per email + IP pair, then lockout | `LoginRequest` |
 | Session fixation | Session regenerated on login; invalidated + CSRF token regenerated on logout and account deletion | `AuthenticatedSessionController`, `ProfileController` |
-| Session cookie | `HttpOnly`, `SameSite=Lax`; encrypted by the `web` group | `config/session.php` |
+| Session cookie | `HttpOnly`, `SameSite=Lax`; encrypted by the `web` group; `Secure` in the production image (`SESSION_SECURE_COOKIE=true`) | `config/session.php`, `Dockerfile` |
 | CSRF | Laravel's `VerifyCsrfToken` on every state-changing route; `@csrf` in every form | `web` middleware group |
 | SQL injection | All queries go through Eloquent/Query Builder with bound parameters. The four `selectRaw`/`havingRaw` fragments contain **no user input** (`COUNT(*) >= ?` is bound) | Repositories |
 | XSS | Blade `{{ }}` escapes all output. The only `{!! !!}` prints static Lucide SVG paths from `IconPaths`, never user data | `components/icon.blade.php` |
@@ -27,7 +27,7 @@ This page separates protections that are **implemented** from **gaps** found dur
 
 | # | Finding | Risk | Recommendation |
 | --- | --- | --- | --- |
-| S1 | **`.env.sqlite.bak` is committed and contains a real `APP_KEY`.** `.gitignore` covers `.env`, `.env.backup` and `.env.production`, but not this name | Anyone with repository access can decrypt cookies and sessions encrypted with that key. If that key is reused anywhere, rotate it | Delete the file from the repo, add `.env.*` (with `!.env.example`) to `.gitignore`, run `php artisan key:generate` wherever that key was used, and consider rewriting history if the repo is public |
+| S1 | **`.env.sqlite.bak` (with a real `APP_KEY`) was committed.** *Partly fixed 2026-12-25:* it is no longer tracked and `.gitignore` now covers `.env.*` | The key is still in git history; anyone with access to the repository can read it | Production uses a newly generated key (see DEPLOY.md). Rotate the old key anywhere it was used; rewrite history if the repository is public |
 | S2 | **CSV formula injection.** `/transactions/export` writes `description` (quoted) as-is. A value such as `=HYPERLINK(...)` is interpreted by Excel or Sheets | Low–medium; mostly self-inflicted, but household members can plant values that another member opens | Prefix cells starting with `=`, `+`, `-`, `@`, tab or CR with `'`; build rows with `fputcsv` |
 | S3 | **Email verification not enforced.** `User` does not implement `MustVerifyEmail`, so the `verified` middleware does nothing | Accounts can be created for addresses the registrant does not own | Implement `MustVerifyEmail` and configure a real mailer |
 | S4 | **No rate limiting on app routes.** Only login and email verification are throttled | A logged-in client can spam writes or the export | Add `throttle:` (e.g. 60/min) to the app route group; tighter limits on export and household join |

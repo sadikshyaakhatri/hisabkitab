@@ -138,7 +138,7 @@ sequenceDiagram
     end
     FR->>C: store(request)
     C->>D: TransactionData::fromRequest(request, Expense)
-    Note over D: parses BS date → NepaliDate<br/>drops remittance fields unless category = remittance
+    Note over D,S: parses BS date → NepaliDate<br/>drops remittance fields unless category = remittance
     C->>S: record(user, data)
     S->>Rp: create(user, data)
     Rp->>M: user->transactions()->create([... , household_id])

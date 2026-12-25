@@ -12,8 +12,7 @@ use Illuminate\Support\Facades\Schema;
  * Nullable and only meaningful on the "remittance" category — this is
  * display context, not a currency conversion, so no rate is stored.
  */
-return new class extends Migration
-{
+return new class () extends Migration {
     public function up(): void
     {
         Schema::table('transactions', function (Blueprint $table): void {

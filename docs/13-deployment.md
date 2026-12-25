@@ -1,6 +1,19 @@
 # 13. Deployment and Infrastructure
 
-> **Status:** the project has **no deployment configuration yet**: no Dockerfile, no CI/CD pipeline, no infrastructure-as-code, and no documented hosting target. This page describes what the code needs in order to run in production, and a recommended process. Everything marked *Recommended* is **not implemented**.
+> **Status:** a container setup for **Vercel + TiDB Cloud (MySQL-compatible)** is included: `Dockerfile`, `Caddyfile`, `vercel.json` and `.dockerignore`. The click-by-click guide is in [DEPLOY.md](../DEPLOY.md). The image has **not yet been built or deployed**: Docker isn't available on the development machine, and no Vercel or TiDB accounts are connected. There is still **no CI/CD pipeline**. Items marked *Recommended* below are not implemented.
+
+## Included container setup
+
+| File | What it does |
+| --- | --- |
+| `Dockerfile` | Multi-stage build on `dunglas/frankenphp:1-php8.4-bookworm`: Composer install without dev packages; a Node 22 stage that builds the Vite/Tailwind assets; extensions `intl`, `zip`, `pdo_mysql`, `opcache`; runs as `www-data` |
+| `Caddyfile` | FrankenPHP/Caddy site on `:{$PORT:80}`, document root `/app/public` |
+| `vercel.json` | One container service (`runtime: "container"`) that receives all routes |
+| `.dockerignore` | Excludes `.env*`, local SQLite files, `vendor/`, `node_modules/`, cached `bootstrap/cache/*.php`, tests and docs |
+
+Production defaults baked into the image (each can be overridden by the host's environment): `APP_ENV=production`, `APP_DEBUG=false`, `LOG_CHANNEL=stderr`, `DB_CONNECTION=mysql`, `MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt`, `SESSION_DRIVER=database`, `SESSION_SECURE_COOKIE=true`, `CACHE_STORE=database`, `QUEUE_CONNECTION=sync`, `MAIL_MAILER=log`.
+
+`bootstrap/app.php` trusts proxy headers (`trustProxies(at: '*')`), so URLs and secure cookies use `https` behind Vercel's TLS proxy.
 
 ## Runtime requirements
 
@@ -84,9 +97,9 @@ jobs:
       - run: php artisan test
 ```
 
-### Suggested Docker setup
+### Docker
 
-A minimal production image would use `php:8.3-fpm` with the needed extensions, a multi-stage Node step for `npm run build`, and Nginx in front. Nothing like this exists in the repository yet.
+See [Included container setup](#included-container-setup) above. The same image runs on any container host, not only Vercel.
 
 ## Rollback strategy
 

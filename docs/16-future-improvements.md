@@ -6,9 +6,9 @@ Everything on this page is **planned or suggested, not implemented**. Items are 
 
 | ID | Item | Effort |
 | --- | --- | --- |
-| F1 | Remove `.env.sqlite.bak` (contains an `APP_KEY`) from git; broaden `.gitignore` to `.env.*` with `!.env.example`; rotate the key wherever it was used | S |
-| F2 | Fix the stale assertion in `DashboardTest::test_it_shows_empty_states_for_a_new_account` (expects "Your diary is empty") | XS |
-| F3 | Run `./vendor/bin/pint`: 13 files currently fail the style check (unused import in `ReportService`, spacing in `DebtController`/`GoalController`, anonymous-class formatting in 8 migrations, import order in `routes/web.php`) | XS |
+| F1 | ✅ *Partly done (2026-12-25):* `.env.sqlite.bak` is no longer tracked and `.gitignore` now covers `.env.*`. **Still to do:** the key remains in git history, so rotate it wherever it was used, and rewrite history if the repository is public | S |
+| F2 | ✅ *Done (2026-12-25):* stale assertion in `DashboardTest` fixed; 67/67 tests pass | XS |
+| F3 | ✅ *Done (2026-12-25):* Pint fixes applied; `pint --test` passes | XS |
 | F4 | `NepaliCalendarData` declares `EPOCH_AD_DAY = 13` and its docblock says "1943-04-13", while the converter (correctly, as the tests show) uses **1943-04-14**. The constants are unused. Remove them or correct them | XS |
 | F5 | Rename the Composer package from the skeleton's `laravel/laravel` / "The skeleton application…" | XS |
 
@@ -75,7 +75,8 @@ Everything on this page is **planned or suggested, not implemented**. Items are 
 | Item |
 | --- |
 | CI pipeline (style, tests, build), as sketched in [Deployment](13-deployment.md#suggested-ci-github-actions) |
-| Dockerfile / docker-compose for local and production parity |
+| docker-compose for local development (a production `Dockerfile` now exists) |
+| Build and smoke-test the container image in CI (it has not been built yet) |
 | Database-aware readiness endpoint |
 | Error tracking (Sentry) and performance monitoring (Pulse/Nightwatch) |
 | Audit logging for auth and household events |
@@ -87,6 +88,5 @@ Everything on this page is **planned or suggested, not implemented**. Items are 
 | Unused `@tailwindcss/vite` dependency | `package.json` |
 | Unused epoch constants with the wrong day | `NepaliCalendarData` |
 | Unused repository and service methods | `BudgetRepository::removeOverall`, `TransactionRepository::betweenDates/totalFor`, `RecurringService::update`, `RecurringRulePolicy::view` |
-| Pint violations | 13 files |
 | Skeleton package metadata | `composer.json` |
 | `README` previously said PHP 8.2+, but Composer requires 8.3+ | Fixed in the new README |

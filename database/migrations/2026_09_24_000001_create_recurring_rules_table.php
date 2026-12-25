@@ -13,8 +13,7 @@ use Illuminate\Support\Facades\Schema;
  * Rules do not write transactions on their own. Each month the rule becomes
  * "due" and the user confirms it, so nothing lands in the ledger unasked.
  */
-return new class extends Migration
-{
+return new class () extends Migration {
     public function up(): void
     {
         Schema::create('recurring_rules', function (Blueprint $table): void {

@@ -10,8 +10,7 @@ use Illuminate\Support\Facades\Schema;
  * Transactions are labelled with category icons now, so the per-row emoji
  * the user could pick is no longer read anywhere.
  */
-return new class extends Migration
-{
+return new class () extends Migration {
     public function up(): void
     {
         Schema::table('transactions', function (Blueprint $table): void {

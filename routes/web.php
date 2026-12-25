@@ -5,14 +5,14 @@ declare(strict_types=1);
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DebtController;
-use App\Http\Controllers\GoalController;
 use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\GoalController;
 use App\Http\Controllers\HouseholdController;
 use App\Http\Controllers\IncomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuickAddController;
-use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RecurringController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
 

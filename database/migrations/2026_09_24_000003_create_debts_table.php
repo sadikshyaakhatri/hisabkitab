@@ -13,8 +13,7 @@ use Illuminate\Support\Facades\Schema;
  * not an expense and getting it back is not income. Keeping it out of that
  * table is what stops it distorting the totals, the budget and the chart.
  */
-return new class extends Migration
-{
+return new class () extends Migration {
     public function up(): void
     {
         Schema::create('debts', function (Blueprint $table): void {

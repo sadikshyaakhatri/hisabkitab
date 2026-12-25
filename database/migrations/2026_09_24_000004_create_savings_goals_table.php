@@ -12,8 +12,7 @@ use Illuminate\Support\Facades\Schema;
  * The target date is a Bikram Sambat date the user picks, so the app can say
  * how many months are left and what to set aside each one.
  */
-return new class extends Migration
-{
+return new class () extends Migration {
     public function up(): void
     {
         Schema::create('savings_goals', function (Blueprint $table): void {

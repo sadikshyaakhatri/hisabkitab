@@ -54,7 +54,8 @@ final class GoalController extends Controller
 
         return back()->with('status', $updated->isReached()
             ? sprintf('%s is fully saved for.', $goal->name)
-            : sprintf('Rs. %s added — Rs. %s to go.',
+            : sprintf(
+                'Rs. %s added — Rs. %s to go.',
                 number_format((float) $validated['amount']),
                 number_format($updated->remaining()),
             ));

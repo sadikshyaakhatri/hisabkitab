@@ -1,0 +1,30 @@
+.git
+.github
+.claude
+.claude-launch-tmp
+.idea
+.vscode
+
+# Secrets and local databases
+.env
+.env.*
+!.env.example
+database/*.sqlite*
+
+# Rebuilt inside the image
+vendor
+node_modules
+public/build
+public/hot
+bootstrap/cache/*.php
+
+# Local runtime state
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+.phpunit.result.cache
+
+# Not needed at runtime
+tests
+docs

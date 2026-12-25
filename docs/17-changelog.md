@@ -6,13 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The
 
 ## [Unreleased]
 
-### Documentation
-- Added the `docs/` set (architecture, database, HTTP reference, auth, business logic, security, setup, testing, deployment, logging, engineering decisions, roadmap) and rewrote the root `README.md`.
+### Added
+- Container deployment setup for Vercel + TiDB Cloud: `Dockerfile` (FrankenPHP, PHP 8.4, `pdo_mysql`, Vite build), `Caddyfile`, `vercel.json`, `.dockerignore`, and the step-by-step [DEPLOY.md](../DEPLOY.md).
+- `docs/` set (architecture, database, HTTP reference, auth, business logic, security, setup, testing, deployment, logging, engineering decisions, roadmap), a combined PDF, and a rewritten root `README.md`.
 
-### Known issues
-- 1 of 67 tests fails (stale string assertion in `DashboardTest`).
-- `pint --test` reports 13 files.
-- `.env.sqlite.bak` with an `APP_KEY` is committed.
+### Changed
+- Trust proxy headers (`bootstrap/app.php`) so the app produces `https` URLs behind a hosting proxy.
+- Code style: Pint fixes across 13 files.
+
+### Fixed
+- Stale assertion in `DashboardTest`. All 67 tests pass.
+
+### Security
+- `.env.sqlite.bak` (contained an `APP_KEY`) is no longer tracked, and `.gitignore` now covers `.env.*`. The key is still in git history and should be rotated.
 
 ## [0.1.0] - 2026-09-24 (initial commit, untagged)
 

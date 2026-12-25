@@ -14,8 +14,7 @@ use Illuminate\Support\Facades\Schema;
  * suggesting that category and amount. Everything else on the row is still
  * learned from spending, so a new account needs none of this.
  */
-return new class extends Migration
-{
+return new class () extends Migration {
     public function up(): void
     {
         Schema::create('quick_add_shortcuts', function (Blueprint $table): void {

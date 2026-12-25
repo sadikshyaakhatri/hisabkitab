@@ -72,7 +72,11 @@ MySQL and SQL Server setup and troubleshooting: [docs/11-setup.md](docs/11-setup
 php artisan test
 ```
 
-67 tests (unit + feature) cover BS conversion, transaction CRUD and validation, filtering, budget progress, dashboard totals, cross-user access (403), and the Breeze auth flows. **Current status: 66 pass, 1 fails.** The failure is a stale copy assertion; details and coverage gaps are in [docs/12-testing.md](docs/12-testing.md).
+67 tests (unit + feature) cover BS conversion, transaction CRUD and validation, filtering, budget progress, dashboard totals, cross-user access (403), and the Breeze auth flows. **All 67 pass**, and `pint --test` is clean. Coverage gaps are listed in [docs/12-testing.md](docs/12-testing.md).
+
+## Deployment
+
+A free setup is included: **Vercel** (container running FrankenPHP) + **TiDB Cloud** (MySQL-compatible). It uses `Dockerfile`, `Caddyfile` and `vercel.json`. Follow [DEPLOY.md](DEPLOY.md).
 
 ## Documentation
 
@@ -98,7 +102,7 @@ php artisan test
 
 ## Project status
 
-Feature-complete for personal and household use, and runs locally. **Not yet production-ready.** There is no CI or Docker setup, email verification and app-wide rate limiting are off, and several newer modules lack tests. These are tracked in [Future Improvements](docs/16-future-improvements.md).
+Feature-complete for personal and household use. It runs locally and is set up for a free deployment, which has not been run yet ([DEPLOY.md](DEPLOY.md)). Still open: CI, outgoing email, enforced email verification, app-wide rate limiting, and tests for the newer modules. These are tracked in [Future Improvements](docs/16-future-improvements.md).
 
 ## Credits
 

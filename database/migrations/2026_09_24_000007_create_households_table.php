@@ -13,8 +13,7 @@ use Illuminate\Support\Facades\Schema;
  * A user belongs to at most one household at a time — simpler than a full
  * membership pivot, and enough for "my partner and I share one budget."
  */
-return new class extends Migration
-{
+return new class () extends Migration {
     public function up(): void
     {
         Schema::create('households', function (Blueprint $table): void {

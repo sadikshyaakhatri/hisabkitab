@@ -13,8 +13,7 @@ use Illuminate\Support\Facades\Schema;
  * Nullable and set once at creation from the recording user's household —
  * a snapshot, so leaving a household later doesn't rewrite history.
  */
-return new class extends Migration
-{
+return new class () extends Migration {
     public function up(): void
     {
         // SQL Server refuses a second cascade path from users (via

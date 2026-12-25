@@ -12,8 +12,7 @@ use Illuminate\Support\Facades\Schema;
  * Nullable on purpose — older rows predate it, and a one-tap quick add is
  * meant to stay one tap rather than ask.
  */
-return new class extends Migration
-{
+return new class () extends Migration {
     public function up(): void
     {
         Schema::table('transactions', function (Blueprint $table): void {

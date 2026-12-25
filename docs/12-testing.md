@@ -24,13 +24,15 @@ php artisan test --coverage              # needs Xdebug or PCOV (not installed i
 
 ## Current results
 
-Last run: **2026-12-21**, PHP 8.5.1, Laravel 13.33.0.
+Last run: **2026-12-25**, PHP 8.5.1, Laravel 13.33.0.
 
-| Tests | Passed | Failed | Assertions | Duration |
-| --- | --- | --- | --- | --- |
-| 67 | 66 | **1** | 530 | ≈ 10.6 s |
+| Tests | Passed | Failed |
+| --- | --- | --- |
+| 67 | **67** | 0 |
 
-**Failing test:** `Tests\Feature\DashboardTest::test_it_shows_empty_states_for_a_new_account`. It asserts that the dashboard contains the text *"Your diary is empty"*, which the current `dashboard.blade.php` no longer renders. The service-level assertions in the same test pass. **The test is stale, not the behaviour.** Fix it by updating the expected string to the current empty-state copy.
+`./vendor/bin/pint --test` also passes.
+
+The previously failing `DashboardTest::test_it_shows_empty_states_for_a_new_account` asserted old copy (*"Your diary is empty"*). It now checks for the current empty state, *"No transactions yet"*.
 
 **Coverage:** not measured. No coverage driver (Xdebug or PCOV) is installed. Until one is, describe coverage by feature, as below, instead of quoting a percentage.
 

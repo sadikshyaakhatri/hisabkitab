@@ -10,7 +10,7 @@
 | Middleware group | `web`: sessions, cookie encryption, CSRF verification, route-model binding |
 | Authentication | Session cookie (`hisabkitab-session` by default). Unauthenticated requests to protected routes get **302 → `/login`** |
 | CSRF | Every `POST`/`PUT`/`PATCH`/`DELETE` needs `_token` (form field) or an `X-CSRF-TOKEN` header. Missing or invalid → **419** |
-| Method spoofing | HTML forms send `POST` with `_method=PUT|PATCH|DELETE` |
+| Method spoofing | HTML forms send `POST` with `_method` set to `PUT`, `PATCH` or `DELETE` |
 | Content type | `application/x-www-form-urlencoded` (HTML forms) |
 | Success (write) | **302** redirect with session flash `status` (a user-facing message) |
 | Validation failure | **302** back to the previous URL with `errors` and old input in the session. If the request sends `Accept: application/json`, Laravel returns **422** JSON instead (`bootstrap/app.php`, `shouldRenderJsonWhen`) |

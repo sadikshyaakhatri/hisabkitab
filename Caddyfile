@@ -1,0 +1,13 @@
+{
+	frankenphp
+}
+
+# Vercel (and most container hosts) pass the port to listen on in $PORT.
+:{$PORT:80} {
+	root * /app/public
+	encode zstd gzip
+
+	php_server {
+		try_files {path} index.php
+	}
+}

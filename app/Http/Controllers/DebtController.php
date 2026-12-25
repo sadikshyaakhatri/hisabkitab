@@ -65,7 +65,8 @@ final class DebtController extends Controller
 
         return back()->with('status', $updated->isSettled()
             ? sprintf('%s is all settled.', $debt->person)
-            : sprintf('Rs. %s recorded — Rs. %s still outstanding.',
+            : sprintf(
+                'Rs. %s recorded — Rs. %s still outstanding.',
                 number_format((float) $validated['amount']),
                 number_format($updated->outstanding()),
             ));

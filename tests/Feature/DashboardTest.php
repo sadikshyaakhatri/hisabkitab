@@ -69,7 +69,7 @@ final class DashboardTest extends TestCase
         $this->assertFalse($summary->hasSpendingBreakdown());
         $this->assertNull($summary->budgetProgress);
 
-        $this->actingAs($user)->get('/dashboard')->assertOk()->assertSee('Your diary is empty');
+        $this->actingAs($user)->get('/dashboard')->assertOk()->assertSee('No transactions yet');
     }
 
     public function test_totals_ignore_other_users(): void
